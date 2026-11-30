@@ -14,21 +14,44 @@ Other Linux systems may work but are not officially supported. Compilation and e
 Hardware requirements
 ^^^^^^^^^^^^^^^^^^^^^
 
-- At least **2 CPU cores** are required.  
+- At least **2 CPU cores** are required.
 - On some virtual machine tools only one is assigned by default. Please check and ensure at least two processors are assigned.
 
-Software dependencies
-^^^^^^^^^^^^^^^^^^^^^
+Installing dependencies with the Xmipp Conda environment (recommended)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Xmipp can automatically install and manage its software dependencies inside a dedicated Conda environment named ``xmipp3``. This avoids having to manually install the required libraries and packages on the host operating system.
+
+To enable this feature, add the following option to your Scipion configuration file (``scipion.conf``):
+
+.. code-block:: ini
+
+   XMIPP3_INSTALL_CONDA_DEPENDENCIES=ON
+
+When enabled, Xmipp will automatically create and configure the ``xmipp3`` environment and install the required dependencies during its installation process.
+
+All Xmipp dependencies are managed within this environment, keeping them isolated from the system and from Scipion's main Conda environment.
+
+.. note::
+
+   This is the recommended installation method. In future releases, this option will be enabled by default, so no additional configuration will be necessary.
+
+Software dependencies using system requirements
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If you are not using the dedicated Xmipp Conda environment, the following system dependencies must be installed manually before building Xmipp.
 
 Compiler
 ^^^^^^^^
 
-Xmipp requires a **C++17 compatible compiler**.  
-We only officially support GCC and we require **GCC >= 9**
+Xmipp requires a **C++17 compatible compiler**.
 
-Some users have reported successfully compiling xmipp with Clang >= 5.0 but is not officialy supported
+We only officially support GCC and require **GCC >= 9**.
+
+Some users have reported successfully compiling Xmipp with Clang >= 5.0, but it is not officially supported.
 
 .. note::
+
    If compiling with CUDA, a `compatible compiler <https://gist.github.com/ax3l/9489132>`_ must be available.
 
 CMake
@@ -39,43 +62,42 @@ Xmipp requires **CMake >= 3.18 and < 4**.
 CUDA (optional)
 ^^^^^^^^^^^^^^^
 
-Supported versions: **11.0 – 13**. By default, Xmipp attempts to automatically detect a CUDA installation. 
+Supported versions: **11.0 – 13**. By default, Xmipp attempts to automatically detect a CUDA installation.
+
 - We recommend using the newest version available for your operating system.
 - Installation guide: `CUDA Toolkit Archive <https://developer.nvidia.com/cuda-toolkit-archive>`_
-- CUDA - compiler compatibility (`reference <https://stackoverflow.com/questions/6622454/cuda-incompatible-with-gcc-version>`_)
+- CUDA compiler compatibility (`reference <https://stackoverflow.com/questions/6622454/cuda-incompatible-with-gcc-version>`_)
 
 Manual configuration is possible if needed:
 
-To activate/deactivate CUDA compilation ``Examples``:
+To activate/deactivate CUDA compilation:
 
-- XMIPP_USE_CUDA (xmipp.conf) ``XMIPP_USE_CUDA=ON``
+- XMIPP_USE_CUDA (xmipp.conf): ``XMIPP_USE_CUDA=ON``
+- XMIPP3_XMIPP_USE_CUDA (environment): ``export XMIPP3_XMIPP_USE_CUDA=ON``
 
-- XMIPP3_XMIPP_USE_CUDA (environment) ``export XMIPP3_XMIPP_USE_CUDA=ON``
+To specify the CUDA compiler (nvcc):
 
-To specify the CUDA compiler (nvcc) ``Examples``:
+- CMAKE_CUDA_COMPILER (xmipp.conf): ``CMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc``
+- XMIPP_CUDA_BIN (Scipion configuration file): ``CUDA_BIN=/usr/local/cuda/bin/``
+- XMIPP3_CMAKE_CUDA_COMPILER (environment): ``export XMIPP3_CMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc``
 
-- CMAKE_CUDA_COMPILER (xmipp.conf) ``CMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc``
+To define a specific host compiler:
 
-- XMIPP_CUDA_BIN (`Scipion configuration file <https://scipion-em.github.io/docs/release-3.0.0/docs/scipion-modes/scipion-configuration.html>`_) ``CUDA_BIN=/usr/local/cuda/bin/``
+- CMAKE_CUDA_HOST_COMPILER (xmipp.conf): ``CMAKE_CUDA_HOST_COMPILER=/usr/bin/gcc``
+- XMIPP3_CMAKE_CUDA_HOST_COMPILER (environment): ``export XMIPP3_CMAKE_CUDA_HOST_COMPILER=/usr/bin/gcc``
 
-- XMIPP3_CMAKE_CUDA_COMPILER (environment) ``export XMIPP3_CMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc``
+To manually set CUDA libraries path:
 
-To define a specific host compiler ``Examples``:
-
-- CMAKE_CUDA_HOST_COMPILER (xmipp.conf) ``CMAKE_CUDA_HOST_COMPILER=/usr/bin/gcc``
-
-- XMIPP3_CMAKE_CUDA_HOST_COMPILER (environment) ``export XMIPP3_CMAKE_CUDA_HOST_COMPILER=/usr/bin/gcc``
-
-To manually set CUDA libraries path ``Examples``:
-
-- XMIPP_CUDA_LIB (`Scipion configuration file <https://scipion-em.github.io/docs/release-3.0.0/docs/scipion-modes/scipion-configuration.html>`_) ``XMIPP_CUDA_LIB=/usr/local/cuda/lib64``
+- XMIPP_CUDA_LIB (Scipion configuration file): ``XMIPP_CUDA_LIB=/usr/local/cuda/lib64``
 
 Refer to the `configuration page <https://i2pc.github.io/docs/Utils/ConfigurationF/index.html#configuration-file>`_ for additional details.
 
+CUDA compiler compatibility
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+The following table shows the maximum supported GCC version for each CUDA release:
 
-
-.. list-table:: 
+.. list-table::
    :header-rows: 0
    :widths: 50 50
 
@@ -98,28 +120,14 @@ Refer to the `configuration page <https://i2pc.github.io/docs/Utils/Configuratio
    * - 11
      - 9
 
-
 .. warning::
 
    CUDA 11.5 is not compatible with GCC 9. Please change one of them if you encounter errors.
 
+Manual dependency installation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-HDF5 
-^^^^^^^^^^^^^^^
-Scipion requires the HDF5 library. When using the default **Scipion Conda environment**, HDF5 is installed automatically from *conda-forge*. By default, this pulls the **latest available version** of HDF5. Versions **newer than 1.12** require **GCC 13 or newer** to be available on the system. If the system compiler is older, this may lead to compilation or runtime errors.
-
-For this reason, it is **recommended to explicitly install a compatible HDF5 version** inside the Scipion Conda environment:
-
-.. code-block:: bash
-
-   scipion3 run conda install conda-forge::hdf5==1.12.2
-
-This version is known to be compatible with older GCC compilers commonly found on supported Linux distributions.
-
-Dependencies
-^^^^^^^^^^^^
-
-The following packages must be installed before building Xmipp:
+The following packages must be installed before building Xmipp when not using the dedicated Xmipp Conda environment:
 
 - ``gcc``, ``g++`` — C and C++ compilers
 - ``cmake (>=3.18,<4)`` — cross-platform build system
@@ -133,10 +141,10 @@ The following packages must be installed before building Xmipp:
 - ``libjpeg`` — JPEG support (Ubuntu: ``libjpeg-dev`` / RHEL: ``libjpeg-turbo-devel``)
 - ``openjdk (<=11)`` — Java Development Kit
 - ``python3-dev`` and ``python3-numpy`` — Python 3 development headers and NumPy
-- ``libcrypt-dev`` — Cryptography library needed for news ubuntu as 26.04 
+- ``libcrypt-dev`` — Cryptography library needed for newer Ubuntu versions
 
-Installing dependencies
-^^^^^^^^^^^^^^^^^^^^^^^
+Installing dependencies manually
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Ubuntu/Debian
 """""""""""""
@@ -149,30 +157,10 @@ CentOS/RHEL
 """""""""""
 
 .. note::
-   On CentOS 7, the default GCC version is not compatible with Xmipp.  
+
+   On CentOS 7, the default GCC version is not compatible with Xmipp.
    You can enable a newer GCC version with:
 
    .. code-block:: bash
 
       yum install centos-release-scl
-      yum install devtoolset-10
-      scl enable devtoolset-10 bash
-
-.. note::
-   On some RHEL-based systems, HDF5 may require enabling the **EPEL** repository:
-
-   .. code-block:: bash
-
-      yum install epel-release
-
-Install dependencies with:
-
-.. code-block:: bash
-
-   yum install -y gcc gcc-c++ cmake git fftw-devel openmpi-devel hdf5-devel libtiff-devel sqlite-devel libjpeg-turbo-devel python3-devel python3-numpy java-11-openjdk-devel zlib-devel
-
-Final notes
-^^^^^^^^^^^
-
-These requirements will ensure your system is ready to build and run Xmipp.  
-If you encounter problems, please check known `issues <https://github.com/I2PC/xmipp/issues?q=is%3Aissue>`_ or report a new one.
