@@ -42,7 +42,7 @@ Software dependencies using system requirements
 If you are not using the dedicated Xmipp Conda environment, the following system dependencies must be installed manually before building Xmipp.
 
 Compiler
-^^^^^^^^
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Xmipp requires a **C++17 compatible compiler**.
 
@@ -55,12 +55,12 @@ Some users have reported successfully compiling Xmipp with Clang >= 5.0, but it 
    If compiling with CUDA, a `compatible compiler <https://gist.github.com/ax3l/9489132>`_ must be available.
 
 CMake
-^^^^^
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Xmipp requires **CMake >= 3.18 and < 4**.
 
 CUDA (optional)
-^^^^^^^^^^^^^^^
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Supported versions: **11.0 – 13**. By default, Xmipp attempts to automatically detect a CUDA installation.
 
@@ -93,8 +93,7 @@ To manually set CUDA libraries path:
 Refer to the `configuration page <https://i2pc.github.io/docs/Utils/ConfigurationF/index.html#configuration-file>`_ for additional details.
 
 CUDA compiler compatibility
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 The following table shows the maximum supported GCC version for each CUDA release:
 
 .. list-table::
@@ -125,8 +124,7 @@ The following table shows the maximum supported GCC version for each CUDA releas
    CUDA 11.5 is not compatible with GCC 9. Please change one of them if you encounter errors.
 
 Manual dependency installation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 The following packages must be installed before building Xmipp when not using the dedicated Xmipp Conda environment:
 
 - ``gcc``, ``g++`` — C and C++ compilers
@@ -143,8 +141,6 @@ The following packages must be installed before building Xmipp when not using th
 - ``python3-dev`` and ``python3-numpy`` — Python 3 development headers and NumPy
 - ``libcrypt-dev`` — Cryptography library needed for newer Ubuntu versions
 
-Installing dependencies manually
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Ubuntu/Debian
 """""""""""""
